@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚠️ SECURITY BREACH DETECTED ⚠️</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --primary:#ff0000;
+  --secondary:#00ff00;
+  --bg:#000;
+  --text:#00ff00;
+}
+
+body{
+  font-family:Courier New, monospace;
+  background:var(--bg);
+  color:var(--text);
+  overflow:hidden;
+  min-height:100vh;
+}
+
+.matrix-bg{
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  opacity:.2;
+}
+
+.scan-line{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:8px;
+  background:linear-gradient(to bottom,rgba(0,255,0,.5),transparent);
+  animation:scan 4s linear infinite;
+  z-index:-1;
+}
+
+.container{max-width:900px;margin:auto;padding:20px}
+
+h1{
+  color:var(--primary);
+  text-shadow:0 0 15px red;
+  text-align:center;
+  animation:flash 1s infinite;
+}
+
+.info-box{
+  border:1px solid var(--secondary);
+  padding:15px;
+  margin:20px 0;
+}
+
+.terminal{
+  background:rgba(0,0,0,.85);
+  border:1px solid var(--secondary);
+  padding:15px;
+}
+
+.terminal-content{
+  height:260px;
+  overflow-y:auto;
+}
+
+.terminal-line{margin:4px 0}
+
+.terminal-input{
+  display:flex;
+  margin-top:10px;
+}
+
+.prompt{color:red;margin-right:6px}
+
+.input-line{
+  flex:1;
+  background:none;
+  border:none;
+  color:lime;
+  outline:none;
+}
+
+.data-display{
+  display:flex;
+  gap:10px;
+  margin:20px 0;
+  flex-wrap:wrap;
+}
+
+.data-item{
+  flex:1;
+  min-width:200px;
+  border:1px solid red;
+  padding:10px;
+  text-align:center;
+}
+
+.progress-container{
+  background:#111;
+  height:20px;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.progress-bar{
+  height:100%;
+  width:0%;
+  background:red;
+}
+
+@keyframes scan{
+  from{top:0}to{top:100%}
+}
+@keyframes flash{
+  0%,100%{opacity:1}
+  50%{opacity:0}
+}
+</style>
+</head>
+
+<body>
+
+<div class="matrix-bg" id="matrixBg"></div>
+<div class="scan-line"></div>
+
+<div class="container">
+<h1>☠ SECURITY BREACH DETECTED ☠</h1>
+
+<div class="info-box">
+<p class="flashing-text">WARNING: Your system has been compromised!</p>
+</div>
+
+<div class="terminal">
+<div class="terminal-content" id="terminalContent"></div>
+<div class="terminal-input">
+<span class="prompt">root@victim:~#</span>
+<input id="terminalInput" class="input-line" autocomplete="off">
+</div>
+</div>
+
+<div class="data-display">
+<div class="data-item">
+<h3>IP ADDRESS</h3>
+<p id="ipDisplay">Loading...</p>
+</div>
+<div class="data-item">
+<h3>LOCATION</h3>
+<p>Unknown (VPN)</p>
+</div>
+<div class="data-item">
+<h3>DEVICE</h3>
+<p id="deviceDisplay">Detecting...</p>
+</div>
+</div>
+
+<div class="progress-container">
+<div class="progress-bar" id="dataProgress"></div>
+</div>
+<p>Data extraction: <span id="progressText">0%</span></p>
+</div>
+
+<!-- 🔊 الصوت -->
+<audio id="audioPlayer" loop>
+  <source src="aa.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+
+/* MATRIX */
+const bg=document.getElementById("matrixBg");
+const canvas=document.createElement("canvas");
+bg.appendChild(canvas);
+const ctx=canvas.getContext("2d");
+
+function resize(){
+  canvas.width=innerWidth;
+  canvas.height=innerHeight;
+}
+resize();addEventListener("resize",resize);
+
+const chars="01";
+const size=14;
+let cols=Math.floor(canvas.width/size);
+let drops=Array(cols).fill(1);
+
+setInterval(()=>{
+  ctx.fillStyle="rgba(0,0,0,.05)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#0f0";
+  ctx.font=size+"px monospace";
+  for(let i=0;i<drops.length;i++){
+    ctx.fillText(chars[Math.random()*2|0],i*size,drops[i]*size);
+    if(drops[i]*size>canvas.height && Math.random()>.98) drops[i]=0;
+    drops[i]++;
+  }
+},33);
+
+/* AUDIO */
+const audio=document.getElementById("audioPlayer");
+document.addEventListener("click",()=>{
+  audio.play().catch(()=>{});
+},{once:true});
+
+/* TERMINAL */
+const out=document.getElementById("terminalContent");
+const input=document.getElementById("terminalInput");
+
+function line(t){
+  const d=document.createElement("div");
+  d.className="terminal-line";
+  d.textContent=t;
+  out.appendChild(d);
+  out.scrollTop=out.scrollHeight;
+}
+
+["Initializing attack...",
+"Bypassing security...",
+"Extracting data...",
+'Type "help"'
+].forEach((t,i)=>setTimeout(()=>line(t),i*600));
+
+input.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    const c=input.value.trim();
+    input.value="";
+    line("> "+c);
+
+    if(c==="help"){
+      line("status | decrypt | clear");
+    }else if(c==="decrypt"){
+      line("ERROR: Decryption failed!");
+      audio.play();
+    }else if(c==="status"){
+      line("Attack running...");
+    }else if(c==="clear"){
+      out.innerHTML="";
+    }else{
+      line("Command not found");
+    }
+  }
+});
+
+/* PROGRESS */
+let p=0;
+const bar=document.getElementById("dataProgress");
+const txt=document.getElementById("progressText");
+
+const prog=setInterval(()=>{
+  p+=Math.random()*6;
+  if(p>=100){
+    p=100;
+    clearInterval(prog);
+    line("DATA EXTRACTION COMPLETE!");
+    audio.play(); // 💥 صوت عند النهاية
+  }
+  bar.style.width=p+"%";
+  txt.textContent=Math.round(p)+"%";
+},500);
+
+/* INFO */
+fetch("https://api.ipify.org?format=json")
+.then(r=>r.json())
+.then(d=>document.getElementById("ipDisplay").textContent=d.ip)
+.catch(()=>{});
+
+document.getElementById("deviceDisplay").textContent=
+navigator.platform+" | "+screen.width+"x"+screen.height;
+
+});
+</script>
+
+</body>
+</html>
